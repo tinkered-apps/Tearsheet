@@ -18,8 +18,10 @@ restore it, and credits. Commands and conventions live here.
   `npm start`. Fails on console errors (CSP violations included) and warns about
   requests to other origins. Includes an axe scan of the form, a complete
   listing and the privacy notice in both themes, and an offline run on a fresh
-  install. Not part of the deploy gate; run it locally before shipping a UI
-  change.
+  install. The Workers Builds image cannot start Chromium, so run it locally
+  before shipping a UI change. CI (`.github/workflows/ci.yml`) runs `npm test`
+  and `npm run test:e2e` on every pull request, and the `main` ruleset requires
+  its `test` check before a squash merge.
 - `npm run deploy`: `npm test && wrangler deploy` to the `tearsheet` Worker on
   `tearsheet.tinkered.app`. One environment only: no stored data, no migrations.
 
@@ -103,6 +105,12 @@ OpenStreetMap, which the privacy notice covers:
   when the user presses Search.
 - `img-src blob:`: the uploaded photo, shown through an object URL. It never
   leaves the browser.
+- `style-src 'self' 'sha256-…'`: no `'unsafe-inline'`. The app writes no
+  `style` attributes or `<style>` blocks (use classes, or `element.style` from
+  code, as Leaflet does). The one hash is the fixed `<style>` rule html2canvas
+  adds for the PDF export; `test/csp.test.mjs` recomputes it from the vendored
+  file, so an html2canvas upgrade that changes the rule fails the tests and
+  prints the new hash.
 - The page sends `Referrer-Policy: no-referrer`. The tile layer and the
   Nominatim fetch set `strict-origin-when-cross-origin` on their own requests,
   because both OpenStreetMap usage policies require a referrer.
