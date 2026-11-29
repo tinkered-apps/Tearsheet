@@ -1,7 +1,7 @@
 "use strict";
 
 // Shown in the footer. Keep in step with CACHE in sw.js; npm test checks it.
-const APP_VERSION = "1.04";
+const APP_VERSION = "1.05";
 
 const MAP_PROVIDER = {
   tiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
